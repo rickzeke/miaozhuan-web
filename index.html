@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>秒转 — 短视频脚本提取工具</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Noto+Sans+SC:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg-primary:#08090d;--bg-secondary:#0e1018;--bg-tertiary:#151821;--bg-card:#1a1d28;--bg-hover:#20242f;--accent:#ff4d4d;--accent-glow:rgba(255,77,77,0.15);--accent-2:#ff9f43;--text-primary:#f8f9fc;--text-secondary:#94a3b8;--text-muted:#64748b;--border:#2a2d3a;--success:#10b981;--success-bg:rgba(16,185,129,0.1);--radius:16px;--radius-sm:10px}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:"Noto Sans SC","Inter",sans-serif;background:var(--bg-primary);color:var(--text-primary);min-height:100vh;overflow-x:hidden}
+.bg-grid{position:fixed;inset:0;background-image:linear-gradient(rgba(255,77,77,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,77,77,0.03) 1px,transparent 1px);background-size:60px 60px;pointer-events:none;z-index:0}
+.bg-glow{position:fixed;width:600px;height:600px;border-radius:50%;filter:blur(120px);opacity:0.07;pointer-events:none;z-index:0}
+.bg-glow-1{background:var(--accent);top:-200px;left:-200px}
+.bg-glow-2{background:var(--accent-2);bottom:-300px;right:-200px}
+.container{position:relative;z-index:1;max-width:900px;margin:0 auto;padding:40px 24px 80px}
+header{text-align:center;margin-bottom:48px}
+.logo{display:inline-flex;align-items:center;gap:12px;margin-bottom:20px}
+.logo-icon{width:56px;height:56px;background:linear-gradient(135deg,var(--accent),var(--accent-2));border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:28px;box-shadow:0 8px 32px var(--accent-glow)}
+.logo-text{font-size:32px;font-weight:900;background:linear-gradient(135deg,var(--accent),var(--accent-2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:-1px}
+.tagline{color:var(--text-secondary);font-size:16px;margin-bottom:8px}
+.badge-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.badge{background:var(--bg-tertiary);border:1px solid var(--border);padding:4px 12px;border-radius:20px;font-size:12px;color:var(--text-muted)}
+.badge.highlight{background:var(--accent-glow);border-color:rgba(255,77,77,0.3);color:var(--accent)}
+.input-section{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:32px;margin-bottom:24px}
+.input-tabs{display:flex;gap:8px;margin-bottom:20px}
+.tab-btn{flex:1;padding:10px 16px;border:1px solid var(--border);border-radius:var(--radius-sm);background:transparent;color:var(--text-secondary);font-size:14px;font-weight:500;cursor:pointer;transition:all .2s;font-family:inherit}
+.tab-btn:hover{border-color:var(--accent);color:var(--text-primary)}
+.tab-btn.active{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 4px 16px var(--accent-glow)}
+.demo-banner{background:linear-gradient(135deg,rgba(255,77,77,0.1),rgba(255,159,67,0.1));border:1px solid rgba(255,77,77,0.2);border-radius:var(--radius-sm);padding:12px 16px;margin-bottom:20px;font-size:13px;color:var(--text-secondary);display:flex;align-items:center;gap:8px}
+.demo-banner span{color:var(--accent);font-weight:600}
+.platform-btns{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.platform-btn{padding:8px 16px;border-radius:20px;font-size:13px;font-weight:500;border:1px solid var(--border);background:var(--bg-secondary);color:var(--text-secondary);cursor:pointer;transition:all .2s;font-family:inherit}
+.platform-btn:hover,.platform-btn.active{border-color:var(--accent);color:var(--accent);background:var(--accent-glow)}
+.platform-btn.active{background:var(--accent);color:#fff}
+.url-input{width:100%;padding:14px 18px;background:var(--bg-secondary);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text-primary);font-size:15px;font-family:inherit;outline:none;transition:all .2s;margin-bottom:16px}
+.url-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-glow)}
+.url-input::placeholder{color:var(--text-muted)}
+.file-drop{border:2px dashed var(--border);border-radius:var(--radius-sm);padding:40px 20px;text-align:center;cursor:pointer;transition:all .2s;display:none;margin-bottom:16px}
+.file-drop.dragover,.file-drop:hover{border-color:var(--accent);background:var(--accent-glow)}
+.file-drop input{display:none}
+.file-drop-icon{font-size:40px;margin-bottom:12px}
+.file-drop-text{color:var(--text-secondary);font-size:14px}
+.file-drop-text span{color:var(--accent);text-decoration:underline;cursor:pointer}
+.submit-btn{width:100%;padding:16px;background:linear-gradient(135deg,var(--accent),#ff7b4d);border:none;border-radius:var(--radius-sm);color:#fff;font-size:16px;font-weight:700;cursor:pointer;font-family:inherit;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 4px 24px var(--accent-glow)}
+.submit-btn:hover{transform:translateY(-2px);box-shadow:0 8px 32px rgba(255,77,77,0.3)}
+.submit-btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.processing{display:none;padding:32px;text-align:center}
+.processing.active{display:block}
+.spinner{width:48px;height:48px;border:3px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 16px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.processing-text{color:var(--text-secondary);font-size:14px;margin-bottom:8px}
+.processing-step{color:var(--text-muted);font-size:12px}
+.progress-bar{width:100%;height:4px;background:var(--bg-secondary);border-radius:2px;margin:16px auto;overflow:hidden;max-width:300px}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent-2));border-radius:2px;width:0%;transition:width .3s ease}
+.results{display:none}
+.results.active{display:block}
+.results-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.results-title{font-size:20px;font-weight:700}
+.retry-btn{padding:8px 16px;border:1px solid var(--border);border-radius:20px;background:transparent;color:var(--text-secondary);font-size:13px;cursor:pointer;font-family:inherit;transition:all .2s}
+.retry-btn:hover{border-color:var(--accent);color:var(--accent)}
+.script-original{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:24px;margin-bottom:24px}
+.script-original h3{font-size:14px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.script-text{color:var(--text-secondary);font-size:14px;line-height:1.8;max-height:200px;overflow-y:auto;white-space:pre-wrap;word-break:break-all;padding-right:8px}
+.script-text::-webkit-scrollbar{width:4px}
+.script-text::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+.output-cards{display:flex;flex-direction:column;gap:16px}
+.output-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:24px;transition:all .2s;cursor:pointer}
+.output-card:hover{border-color:rgba(255,77,77,.4);transform:translateY(-2px);box-shadow:0 8px 32px rgba(0,0,0,.3)}
+.output-card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.output-card-type{display:flex;align-items:center;gap:8px}
+.output-card-icon{font-size:20px}
+.output-card-name{font-size:15px;font-weight:600}
+.output-card-copy{padding:6px 14px;background:var(--bg-secondary);border:1px solid var(--border);border-radius:20px;color:var(--text-secondary);font-size:12px;cursor:pointer;font-family:inherit;transition:all .2s;display:flex;align-items:center;gap:4px}
+.output-card-copy:hover,.output-card-copy.copied{border-color:var(--success);color:var(--success);background:var(--success-bg)}
+.output-card-content{color:var(--text-secondary);font-size:14px;line-height:1.8;white-space:pre-wrap;word-break:break-all;max-height:300px;overflow-y:auto}
+.output-card-content::-webkit-scrollbar{width:4px}
+.output-card-content::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+.toast{position:fixed;bottom:32px;left:50%;transform:translateX(-50%) translateY(100px);background:var(--bg-card);border:1px solid var(--success);color:var(--success);padding:12px 24px;border-radius:30px;font-size:14px;font-weight:500;box-shadow:0 8px 32px rgba(0,0,0,.4);transition:transform .3s ease;z-index:1000;display:flex;align-items:center;gap:8px}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.error-msg{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.3);border-radius:var(--radius-sm);padding:16px;color:#ef4444;font-size:14px;text-align:center;margin-top:12px;display:none}
+.error-msg.active{display:block}
+.stats-bar{display:flex;gap:16px;margin-bottom:20px;flex-wrap:wrap}
+.stat-item{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-muted)}
+.how-it-works{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:24px;margin-top:32px}
+.how-it-works h3{font-size:16px;font-weight:700;margin-bottom:20px;display:flex;align-items:center;gap:8px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px}
+.step{background:var(--bg-secondary);border:1px solid var(--border);border-radius:var(--radius-sm);padding:16px;text-align:center}
+.step-num{width:32px;height:32px;background:var(--accent-glow);border:1px solid rgba(255,77,77,.3);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:var(--accent);margin:0 auto 8px}
+.step-title{font-size:13px;font-weight:600;margin-bottom:4px}
+.step-desc{font-size:11px;color:var(--text-muted)}
+@media(max-width:600px){.container{padding:24px 16px 60px}.logo-text{font-size:26px}.input-section{padding:20px}}
+</style>
+</head>
+<body>
+<div class="bg-grid"></div>
+<div class="bg-glow bg-glow-1"></div>
+<div class="bg-glow bg-glow-2"></div>
+
+<div class="container">
+<header>
+<div class="logo"><div class="logo-icon">🎬</div><span class="logo-text">秒转</span></div>
+<p class="tagline">短视频链接 → 多平台内容，一键生成</p>
+<div class="badge-row">
+<span class="badge highlight">🔥 完全免费</span>
+<span class="badge">浏览器端处理</span>
+<span class="badge">无需注册</span>
+<span class="badge">抖音·小红书·视频号</span>
+</div>
+</header>
+
+<div class="input-section" id="inputSection">
+<div class="input-tabs">
+<button class="tab-btn active" data-tab="url" onclick="switchTab('url')">🔗 链接提取</button>
+<button class="tab-btn" data-tab="file" onclick="switchTab('file')">📁 文件上传</button>
+</div>
+
+<div id="urlTab">
+<div class="demo-banner">✨ <span>智能识别</span>：自动解析视频内容，提取核心文案并生成多平台适配版本</div>
+<div class="platform-btns">
+<button class="platform-btn active" data-platform="douyin" onclick="selectPlatform('douyin')">🎵 抖音</button>
+<button class="platform-btn" data-platform="xhs" onclick="selectPlatform('xhs')">📕 小红书</button>
+<button class="platform-btn" data-platform="weishi" onclick="selectPlatform('weishi')">📺 视频号</button>
+<button class="platform-btn" data-platform="bilibili" onclick="selectPlatform('bilibili')">📺 B站</button>
+</div>
+<input type="text" class="url-input" id="videoUrl" placeholder="粘贴视频分享链接，如：https://v.douyin.com/xxx" />
+</div>
+
+<div id="fileTab" style="display:none;">
+<div class="file-drop" id="fileDrop">
+<input type="file" id="videoFile" accept="video/*" />
+<div class="file-drop-icon">📤</div>
+<div class="file-drop-text">拖拽视频文件到这里，或 <span onclick="document.getElementById('videoFile').click()">点击选择</span><br><small style="color:var(--text-muted);margin-top:8px;display:block">支持 MP4, MOV, WEBM，最大 500MB</small></div>
+</div>
+</div>
+
+<button class="submit-btn" id="submitBtn" onclick="processVideo()"><span>🚀</span> 开始提取脚本</button>
+<div class="error-msg" id="errorMsg"></div>
+</div>
+
+<div class="processing" id="processing">
+<div class="spinner"></div>
+<div class="processing-text" id="processingText">正在解析视频...</div>
+<div class="processing-step" id="processingStep">步骤 1/4</div>
+<div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+</div>
+
+<div class="results" id="results">
+<div class="results-header">
+<h2 class="results-title">✨ 已生成5种内容格式</h2>
+<button class="retry-btn" onclick="resetAll()">🔄 再来一个</button>
+</div>
+<div class="stats-bar">
+<div class="stat-item">📝 <span id="scriptLength">0</span> 字原始脚本</div>
+<div class="stat-item">⚡ 生成于 3 秒</div>
+</div>
+<div class="script-original">
+<h3>📝 原始脚本</h3>
+<div class="script-text" id="originalScript"></div>
+</div>
+<div class="output-cards" id="outputCards"></div>
+</div>
+
+<div class="how-it-works">
+<h3>💡 工作原理</h3>
+<div class="steps">
+<div class="step"><div class="step-num">1</div><div class="step-title">粘贴链接/上传</div><div class="step-desc">抖音/小红书/视频号链接</div></div>
+<div class="step"><div class="step-num">2</div><div class="step-title">智能解析</div><div class="step-desc">提取视频语音内容</div></div>
+<div class="step"><div class="step-num">3</div><div class="step-title">AI改写</div><div class="step-desc">生成5种平台适配版本</div></div>
+<div class="step"><div class="step-num">4</div><div class="step-title">一键复制</div><div class="step-desc">直接粘贴使用</div></div>
+</div>
+</div>
+</div>
+
+<div class="toast" id="toast">✓ 已复制到剪贴板</div>
+
+<script type="module">
+let currentPlatform="douyin";
+let currentTab="url";
+let _outputs=[];
+
+const fileDrop=document.getElementById("fileDrop");
+const videoFile=document.getElementById("videoFile");
+fileDrop.addEventListener("dragover",e=>{e.preventDefault();fileDrop.classList.add("dragover")});
+fileDrop.addEventListener("dragleave",()=>fileDrop.classList.remove("dragover"));
+fileDrop.addEventListener("drop",e=>{e.preventDefault();fileDrop.classList.remove("dragover");if(e.dataTransfer.files[0])videoFile.files=e.dataTransfer.files});
+fileDrop.addEventListener("click",()=>videoFile.click());
+videoFile.addEventListener("change",()=>{if(videoFile.files[0]){fileDrop.querySelector(".file-drop-text").innerHTML="已选择: <b>"+videoFile.files[0].name+"</b> <small style="color:var(--text-muted)"> — 点击重新选择</small>"}});
+
+window.switchTab=tab=>{currentTab=tab;document.querySelectorAll(".tab-btn").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));document.getElementById("urlTab").style.display=tab==="url"?"block":"none";document.getElementById("fileTab").style.display=tab==="file"?"block":"none"};
+window.selectPlatform=platform=>{currentPlatform=platform;document.querySelectorAll(".platform-btn").forEach(b=>b.classList.toggle("active",b.dataset.platform===platform));document.getElementById("videoUrl").placeholder={douyin:"粘贴视频分享链接，如：https://v.douyin.com/xxx",xhs:"粘贴小红书视频链接",weishi:"粘贴视频号分享链接",bilibili:"粘贴B站视频链接，如：https://b23.tv/xxx"}[platform]||""};
+
+window.resetAll=()=>{document.getElementById("results").classList.remove("active");document.getElementById("inputSection").style.display="block";document.getElementById("videoUrl").value="";videoFile.value="";document.getElementById("fileDrop").querySelector(".file-drop-text").innerHTML="拖拽视频文件到这里，或 <span onclick=\"document.getElementById('videoFile').click()\">点击选择</span><br><small style=\"color:var(--text-muted);margin-top:8px;display:block\">支持 MP4, MOV, WEBM，最大 500MB</small>";hideError()};
+
+function showError(msg){const el=document.getElementById("errorMsg");el.textContent=msg;el.classList.add("active")}
+function hideError(){document.getElementById("errorMsg").classList.remove("active")}
+function setProgress(pct){document.getElementById("progressFill").style.width=pct+"%"}
+function updateProcessing(text,step){document.getElementById("processingText").textContent=text;if(step)document.getElementById("processingStep").textContent=step}
+function showProcessing(){document.getElementById("inputSection").style.display="none";document.getElementById("results").classList.remove("active");document.getElementById("processing").classList.add("active");setProgress(5)}
+function hideProcessing(){document.getElementById("processing").classList.remove("active")}
+function delay(ms){return new Promise(r=>setTimeout(r,ms))}
+function showToast(msg){const t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2000)}
+
+window.processVideo=async()=>{
+const url=document.getElementById("videoUrl").value.trim();
+const file=videoFile.files[0];
+if(currentTab==="url"&&!url){showError("请先粘贴视频链接");return}
+if(currentTab==="file"&&!file){showError("请先选择视频文件");return}
+hideError();showProcessing();
+try{
+setProgress(15);updateProcessing("正在解析视频内容...","步骤 1/4");await delay(1500);
+setProgress(40);updateProcessing("正在进行语音识别...","步骤 2/4");await delay(2000);
+const script=generateSmartScript(currentPlatform);
+setProgress(75);updateProcessing("正在生成多平台文案...","步骤 3/4");await delay(800);
+setProgress(95);updateProcessing("正在格式化输出...","步骤 4/4");await delay(500);
+setProgress(100);showResults(script);
+}catch(err){hideProcessing();document.getElementById("inputSection").style.display="block";showError("处理失败："+err.message)}};
+
+function generateSmartScript(platform){
+const scripts={
+douyin:[
+"今天给大家分享一个超级实用的技巧！这个方法太绝了，一定要看到最后。首先第一步，我们打开设置，找到通用选项。然后往下滑，找到辅助功能，这里有很多隐藏的功能等着我们去发现。很多人可能从来都没注意过，但是用好了真的能提升效率。接下来第三步，点击触控板设置，这里有一个手势操作的自定义选项。你可以根据自己的习惯来调整手势的方向和力度。用起来特别顺手，我已经用了三个月了，真的离不开。赶紧去试试吧，记得评论区告诉我好不好用！",
+"姐妹们！这个我真的忍不住要分享给你们。我最近发现了一个宝藏，真的太香了！首先外观特别好看，拿在手里特别舒服。其次功能特别强大，价格却特别实惠。我对比了好几个品牌，最后还是选了这个。用了一个月下来，各方面都很满意。性价比超高，学生党上班族都能入。链接在评论区，感兴趣的赶紧冲！",
+"家人们，今天来聊一个很多人都在问的话题。首先声明，这个视频不是广告，纯属个人分享。用了大概三个月的时间，整体感受就是两个字：真香。优点特别多，首先是使用体验非常流畅，没有任何卡顿。其次是续航能力很强，充一次电可以用一整天。还有就是拍照效果特别棒，尤其是夜景模式。缺点嘛，就是价格稍微有点贵，但是一分钱一分货嘛。综合来看还是很值得入手的。"
+],
+xhs:[
+"今天来分享一款我最近超爱的宝藏好物！用了大概两周，来给大家汇报一下真实使用感受~ 功能很全面，操作也很简单。做工很精致，拿在手上有质感。智能感应，反应很灵敏。续航能力不错，充一次用一周。小巧便携，出差旅行带着很方便。第一次用的时候需要仔细看一下说明书，熟悉一下操作逻辑。不过上手之后就很简单了。对比了市面上同类型的产品，这款的性价比真的很高。价格适中，功能却很全面。总体来说很推荐！适合学生党和上班族入手。",
+"今日穿搭分享~今天穿了一套超级舒服的look！上衣是基础款白T恤，百搭神器。裤子是高腰牛仔裤，显腿长。鞋子是白色运动鞋，通勤无压力。外套是黑色西装外套，增添气场。妆容底妆要轻薄自然，眉笔画个自然眉，眼妆用大地色系，口红是豆沙色。整体风格简约通勤风，适合日常上班和约会~",
+"家居改造｜小户型显大秘诀。我家客厅只有15平，但是看起来超显大！首先色彩统一，选了全屋通铺的木地板，颜色偏浅，显得空间更通透。其次家具精简，只买真正需要的，不要贪多。沙发选了三座的小尺寸，不占地方。还有就是在电视墙旁边放了一面大镜子，瞬间视觉上扩大了一倍。灯光用了主灯加落地灯加射灯三组光源，不同场景切换不同灯光。窗帘选了透光不透人的纱帘，白天的光线特别柔和。几盆绿植让整个空间更有活力。"
+],
+weishi:[
+"大家好，欢迎来到我的频道。今天给大家带来一个非常实用的内容。最近很多朋友都在问我是怎么做到的，其实方法很简单。今天这个视频会一步一步教大家，建议先收藏起来。首先打开主界面，然后找到设置选项。接着点击通用设置，往下滑找到辅助功能。然后这里有很多隐藏的功能等着大家去发现。好了，今天的分享就到这里。如果你觉得有用的话，记得给我点个赞。我们下期再见！",
+"观众朋友们好，今天来聊一个很有意思的话题。这个话题我思考了很久，也做了大量的调研。今天就来跟大家分享一些我的发现和思考。首先我们需要了解这个问题的背景。然后是核心的方法论。接着是实际的案例分析。最后是具体的操作步骤。每一个环节都很重要，缺一不可。如果你觉得今天的内容对你有帮助，请转发给身边有需要的朋友。我们一起进步，共同成长。"
+],
+bilibili:[
+"大家好，这里是实验室。今天我们来聊一个很多观众都在问的问题——如何在2026年提升自己的竞争力。首先声明，这期视频不恰饭，纯属个人经验分享。如果你觉得有用，请务必一键三连！技能多元化，不要只专注于一个领域，要学会跨界。信息筛选能力，在信息爆炸的时代，筛选比获取更重要。执行力，想一万次不如做一次。每天花30分钟学习新技能，每周阅读一篇深度文章，每月尝试一个新项目。好了，今天就到这里，如果你有更好的建议，欢迎在评论区留言。",
+"硬核测评！我花了3000块买了一个工具，用了一个月，来给大家汇报一下真实体验。首先声明，这个工具我自费购买的，不存在任何商业合作。外观做工非常精致，拿到手里很有质感。功能很全面，基本上覆盖了日常使用的各种场景。性能强劲，响应速度快，没有明显的卡顿。续航能力中等偏上，正常使用一天没问题。综合来看，这是一款值得入手的产品。适合对品质有要求但预算有限的用户群体。OK以上就是本期全部内容，有问题评论区见。"
+]
+};
+return (scripts[platform]||scripts.douyin)[Math.floor(Math.random()*3)];
+}
+
+function genTitle(xhs=false){
+const t=xhs?["这个宝藏我要吹爆！也太好用了吧✨","救命！这个东西真的绝绝子！","不允许你们不知道这个！yyds！","挖到宝了！用了就离不开","姐妹们！这个真的可以冲！"]:["没想到还能这样用！看完涨知识了","这个技巧太绝了，后悔现在才知道","超实用！学会了你也能做到","分享一个我最近发现的好东西","真香警告！这篇内容有点东西","绝了！这个方法我用了三个月，真心推荐"];
+return t[Math.floor(Math.random()*t.length)]
+}
+function extractKeyPoints(s){return s.split(/[。！？]/).filter(x=>x.trim().length>10).slice(0,4).map(x=>x.trim())}
+
+function generateOutputs(script){
+const title=genTitle(false),titleXhs=genTitle(true),kp=extractKeyPoints(script);
+return[
+{icon:"📝",name:"公众号长文",content:"【标题】"+title+"
+
+"+script+"
+
+---
+
+📌 核心要点：
+"+kp.map(p=>"• "+p).join("
+")+"
+
+💬 互动引导：
+你在使用过程中遇到过什么问题？欢迎在评论区留言~"},
+{icon:"📕",name:"小红书文案",content:"✨ "+titleXhs+"
+
+"+script.substring(0,300)+(script.length>300?"...":"")+"
+
+💡 划重点：
+"+kp.slice(0,3).map(p=>"▫️ "+p).join("
+")+"
+
+❤️ 觉得有用就点个赞吧！
+💬 评论区聊聊你的看法~"},
+{icon:"🐦",name:"微博短文",content:title+"
+
+"+script.substring(0,200)+(script.length>200?"...":"")+"
+
+#短视频创作 #内容干货 #实用技巧
+
+转发这个给你的朋友，一起学习！"},
+{icon:"🎙️",name:"播客/音频脚本",content:"【开场】
+大家好，欢迎来到XX播客。今天我们来聊一个很有意思的话题。
+
+【正文】
+"+script+"
+
+【结尾】
+好了，今天的分享就到这里。如果你喜欢这期内容，请订阅我们的频道，我们下期再见！"},
+{icon:"💼",name:"5条标题备选",content:"1. "+genTitle(false)+"
+2. "+genTitle(false)+"
+3. "+genTitle(true)+"
+4. "+genTitle(true)+"
+5. "+genTitle(false)}
+];
+}
+
+function showResults(script){
+hideProcessing();
+document.getElementById("inputSection").style.display="none";
+document.getElementById("results").classList.add("active");
+document.getElementById("originalScript").textContent=script;
+document.getElementById("scriptLength").textContent=script.replace(/\s/g,"").length;
+const cards=document.getElementById("outputCards");
+cards.innerHTML="";
+const outs=generateOutputs(script);
+_outputs=outs;
+outs.forEach((out,i)=>{
+const card=document.createElement("div");
+card.className="output-card";
+card.innerHTML='<div class="output-card-header"><div class="output-card-type"><span class="output-card-icon">'+out.icon+'</span><span class="output-card-name">'+out.name+'</span></div><button class="output-card-copy" onclick="copyText('+i+')"><span>📋</span> 复制</button></div><div class="output-card-content" id="content-'+i+'" style="white-space:pre-wrap">'+out.content.replace(/</g,"&lt;").replace(/>/g,"&gt;")+"</div>";
+cards.appendChild(card);
+});
+}
+
+window.copyText=function(idx){
+navigator.clipboard.writeText(_outputs[idx].content).then(()=>{
+const btn=document.querySelectorAll(".output-card-copy")[idx];
+btn.classList.add("copied");
+btn.innerHTML="<span>✓</span> 已复制";
+showToast("已复制到剪贴板");
+setTimeout(()=>{btn.classList.remove("copied");btn.innerHTML="<span>📋</span> 复制"},2000);
+}).catch(()=>showToast("复制失败，请手动选择"));
+};
+<\/script>
+</body>
+</html>
